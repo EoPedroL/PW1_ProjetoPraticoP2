@@ -42,7 +42,7 @@
 
             <div v-if="menuPerfilAberto" class="dropdown-perfil">
               <div class="perfil-info">
-                <span class="perfil-tag">CURADOR ATIVO</span>
+                <span class="perfil-tag">MEMBRO RAAR</span>
                 <strong>{{ usuario.nome }}</strong>
                 <span class="perfil-email">{{ usuario.email }}</span>
               </div>
@@ -275,7 +275,7 @@
           <form @submit.prevent="fazerLoginModal">
             <div class="campo">
               <label>E-mail de Acesso</label>
-              <input v-model="email" type="email" placeholder="admin@teste.com" required />
+              <input v-model="email" type="email" placeholder="adminraar@hotmail.com" required />
             </div>
 
             <div class="campo">
@@ -291,7 +291,7 @@
           </form>
 
           <div class="dica-teste" @click="preencherTeste" title="Clique para preencher">
-            Acesso rápido demo: <strong>admin@teste.com</strong> / <strong>123456</strong>
+            Acesso rápido demo: <strong>adminraar@hotmail.com</strong> / <strong>123456</strong>
           </div>
         </div>
       </div>
@@ -335,9 +335,9 @@ const senha = ref('')
 const erroLogin = ref('')
 
 const usuarioValido = {
-  email: 'admin@teste.com',
+  email: 'adminraar@hotmail.com',
   senha: '123456',
-  nome: 'Curador Admin'
+  nome: 'Funcionario RAAR'
 }
 
 // Estados dos Menus e Gavetas

@@ -6,7 +6,7 @@
       <!-- Faixa de Aviso Superior -->
       <div class="top-banner">
         <span>⚡ RAAR COLECIONÁVEIS • PEÇAS ÚNICAS • 15% OFF NO PIX ⚡</span>
-    </div>
+      </div>
 
       <!-- NAVBAR PRINCIPAL -->
       <header class="navbar">
@@ -27,8 +27,8 @@
           </button>
         </div>
 
-       <div class="nav-centro" @click="resetarTudo">
-            <span class="logo-texto">RAA<span class="logo-destaque">R</span></span>
+        <div class="nav-centro" @click="resetarTudo">
+          <span class="logo-texto">RAA<span class="logo-destaque">R</span></span>
         </div>
 
         <div class="nav-direita">
@@ -80,7 +80,7 @@
       <!-- ÁREA PRINCIPAL DO CATÁLOGO -->
       <main class="catalogo-main">
         
-        <!-- 1. PÍLULAS DE CATEGORIAS (Sua Imagem 1) -->
+        <!-- 1. PÍLULAS DE CATEGORIAS -->
         <div class="categorias-pills">
           <button
             v-for="cat in categoriasMenu"
@@ -92,9 +92,8 @@
           </button>
         </div>
 
-        <!-- 2. BARRA DE FILTRAR E ORDENAR POR (Sua Imagem 2) -->
+        <!-- 2. BARRA DE FILTRAR E ORDENAR POR -->
         <div class="toolbar-filtros">
-          <!-- Esquerda: Filtrar -->
           <div class="filtros-esquerda">
             <span class="toolbar-label">Filtrar:</span>
 
@@ -125,7 +124,7 @@
               </div>
             </div>
 
-            <!-- Filtro: Mais filtros (Época / Ano) -->
+            <!-- Filtro: Época / Ano -->
             <div class="filtro-dropdown-wrapper">
               <button class="filtro-trigger" @click="alternarDropdownFiltro('epoca')">
                 <span>{{ labelFiltroEpoca }}</span>
@@ -144,7 +143,6 @@
             </button>
           </div>
 
-          <!-- Direita: Ordenar por + Contador -->
           <div class="filtros-direita">
             <label for="select-ordem" class="toolbar-label">Ordenar por:</label>
             <div class="select-wrapper">
@@ -271,8 +269,8 @@
           <div class="badge">ACESSO RESTRITO</div>
           <h2>Identifique-se para continuar</h2>
           <p class="subtitulo">
-                Para explorar o acervo exclusivo da RAAR e reservar peças, identifique-se abaixo.
-            </p>
+            Para explorar o acervo exclusivo da RAAR e reservar peças, identifique-se abaixo.
+          </p>
 
           <form @submit.prevent="fazerLoginModal">
             <div class="campo">
@@ -302,9 +300,31 @@
 </template>
 
 <script setup>
-document.title = 'RAAR — Acervo de Colecionáveis'
 import { ref, computed, onMounted, nextTick } from 'vue'
 import ProductCard from '../components/ProductCard.vue'
+
+document.title = 'RAAR — Acervo de Colecionáveis'
+
+
+const imagensProjeto = import.meta.glob(
+  ['../../**/*.{png,jpg,jpeg,webp}', '../**/*.{png,jpg,jpeg,webp}'],
+  { eager: true, import: 'default' }
+)
+
+const normalizar = (str) =>
+  str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+
+const getAssetUrl = (nomeArquivo) => {
+  const alvo = normalizar(nomeArquivo.replace(/\.[^/.]+$/, ''))
+  for (const [caminho, url] of Object.entries(imagensProjeto)) {
+    const nomeNoDisco = caminho.split('/').pop().replace(/\.[^/.]+$/, '')
+    if (normalizar(nomeNoDisco) === alvo) {
+      return url
+    }
+  }
+  console.warn('Não achou:', nomeArquivo, '| Ficheiros encontrados no projeto:', Object.keys(imagensProjeto))
+  return ''
+}
 
 // Estados de Usuário e Modal
 const usuario = ref({ nome: 'Visitante', email: '' })
@@ -318,8 +338,6 @@ const usuarioValido = {
   email: 'admin@teste.com',
   senha: '123456',
   nome: 'Curador Admin'
-  
-
 }
 
 // Estados dos Menus e Gavetas
@@ -332,7 +350,7 @@ const inputBuscaRef = ref(null)
 // Estados de Filtro e Ordenação
 const termoBusca = ref('')
 const categoriaSelecionada = ref('Todos')
-const dropdownAberto = ref(null) // 'disponivel' | 'preco' | 'epoca' | null
+const dropdownAberto = ref(null)
 const filtroDisponivel = ref('todos')
 const filtroPreco = ref('todos')
 const filtroEpoca = ref('todos')
@@ -350,14 +368,15 @@ const categoriasMenu = [
 ]
 
 const produtos = ref([
+  // Tecnologia
   {
     id: 1,
-    nome: 'Super Nintendo (SNES) Baby Completo na Caixa',
+    nome: 'Super Nintendo (SNES) Jr. Completo na Caixa',
     categoria: 'Tecnologia',
     ano: '1997',
     precoAntigo: 2299.90,
     preco: 1450.00,
-    imagem: 'https://placehold.co/300x220/050506/ffffff?text=SNES+1997'
+    imagem: getAssetUrl('Super Nintendo Jr. em Estúdio Retrô.png')
   },
   {
     id: 2,
@@ -365,7 +384,7 @@ const produtos = ref([
     categoria: 'Tecnologia',
     ano: '1998',
     preco: 1320.00,
-    imagem: 'https://placehold.co/300x220/050506/a855f7?text=N64+Atomic+Purple'
+    imagem: getAssetUrl('Nintendo 64 Roxo Translúcido em Estúdio.png')
   },
   {
     id: 3,
@@ -374,8 +393,10 @@ const produtos = ref([
     ano: '1999',
     precoAntigo: 1890.00,
     preco: 1190.00,
-    imagem: 'https://placehold.co/300x220/050506/facc15?text=Game+Boy+Pikachu'
+    imagem: getAssetUrl('Console Pokémon Amarela com Pikachu.png')
   },
+
+  // Esportes
   {
     id: 4,
     nome: 'Bola Adidas Jabulani — Copa 2010 (Match Ball)',
@@ -383,7 +404,7 @@ const produtos = ref([
     ano: '2010',
     precoAntigo: 3600.00,
     preco: 2850.00,
-    imagem: 'https://placehold.co/300x220/050506/bef264?text=Jabulani+2010'
+    imagem: getAssetUrl('Bola Jabulani Dourada em Fundo Preto.png')
   },
   {
     id: 5,
@@ -391,101 +412,98 @@ const produtos = ref([
     categoria: 'Esportes',
     ano: '2006',
     preco: 2100.00,
-    imagem: 'https://placehold.co/300x220/050506/f97316?text=Teamgeist+2006'
+    imagem: getAssetUrl('Bola Teamgeist 2006 em Estúdio.png')
   },
   {
     id: 6,
-    nome: 'Nike Mercurial Vapor R9 Cromada Copa 2002',
-    categoria: 'Esportes',
-    ano: '2002',
-    precoAntigo: 4500.00,
-    preco: 3400.00,
-    imagem: 'https://placehold.co/300x220/050506/38bdf8?text=Mercurial+R9+2002'
-  },
-  {
-    id: 7,
     nome: 'Adidas Predator Mania Champagne (Couro Canguru)',
     categoria: 'Esportes',
     ano: '2002',
     preco: 2950.00,
-    imagem: 'https://placehold.co/300x220/050506/e10600?text=Predator+Mania'
+    imagem: getAssetUrl('Chuteira clássica creme, preta e vermelha.png')
   },
   {
-    id: 8,
+    id: 7,
     nome: 'Camisa Seleção Brasil 1998 — Ronaldo #9',
     categoria: 'Esportes',
     ano: '1998',
     precoAntigo: 1690.00,
     preco: 1290.00,
-    imagem: 'https://placehold.co/300x220/050506/22c55e?text=Brasil+1998+%239'
+    imagem: getAssetUrl('Camisa Retrô do Brasil em Destaque.png')
   },
   {
-    id: 9,
-    nome: 'Camisa AC Milan 2006/07 — Kaká #22',
+    id: 8,
+    nome: 'Camisa Retrô AC Milan Edição Colecionador',
     categoria: 'Esportes',
     ano: '2007',
     preco: 980.00,
-    imagem: 'https://placehold.co/300x220/050506/ef4444?text=Milan+2007+Kaka'
+    imagem: getAssetUrl('Camisa AC Milan em Destaque.png')
   },
+
+  // Geek
   {
-    id: 10,
+    id: 9,
     nome: 'LEGO Star Wars Millennium Falcon UCS (5197 pcs)',
     categoria: 'Geek',
     ano: '2007',
     precoAntigo: 7200.00,
     preco: 5800.00,
-    imagem: 'https://placehold.co/300x220/050506/a855f7?text=LEGO+Falcon+UCS'
+    imagem: getAssetUrl('Millennium Falcon de LEGO em Detalhes.png')
   },
   {
-    id: 11,
+    id: 10,
     nome: 'LEGO Castelo Medieval Black Falcons Fortress',
     categoria: 'Geek',
     ano: '1986',
     preco: 1750.00,
-    imagem: 'https://placehold.co/300x220/050506/38bdf8?text=LEGO+Castle+1986'
+    imagem: getAssetUrl('Castelo Medieval LEGO com Cavaleiros Azuis.png')
   },
+
+  // Automobilismo
   {
-    id: 12,
+    id: 11,
     nome: 'Fórmula 1 — Mercedes AMG W14 (1642 peças)',
     categoria: 'Automobilismo',
     ano: '2023',
     precoAntigo: 1199.90,
     preco: 299.90,
-    imagem: 'https://placehold.co/300x220/050506/ffffff?text=W14+AMG+1642+pcs'
+    imagem: getAssetUrl('Carro de F1 LEGO Preto e Turquesa.png')
   },
   {
-    id: 13,
+    id: 12,
     nome: 'Ferrari 488 GTE Endurance Edition (1677 peças)',
     categoria: 'Automobilismo',
     ano: '2022',
     precoAntigo: 1199.90,
     preco: 319.90,
-    imagem: 'https://placehold.co/300x220/050506/e10600?text=488+GTE+1677+pcs'
+    imagem: getAssetUrl('Carro de Corrida LEGO Italiano em Destaque.png')
   },
+  {
+    id: 13,
+    nome: 'Miniatura Fórmula 1 Edição Colecionador 1:18',
+    categoria: 'Automobilismo',
+    ano: '1991',
+    preco: 1490.00,
+    imagem: getAssetUrl('Modelo de Fórmula 1 em Reflexo Espelhado.png')
+  },
+
+  // Autografados
   {
     id: 14,
-    nome: 'Miniatura McLaren MP4/4 Ayrton Senna 1:18',
-    categoria: 'Automobilismo',
-    ano: '1988',
-    preco: 1490.00,
-    imagem: 'https://placehold.co/300x220/050506/facc15?text=McLaren+MP4%2F4'
-  },
-  {
-    id: 15,
-    nome: 'Camisa Santos Autografada pelo Pelé (Com COA)',
+    nome: 'Camisa Santos FC Autografada emoldurada (Com COA)',
     categoria: 'Autografados',
     ano: '2012',
     preco: 6500.00,
-    imagem: 'https://placehold.co/300x220/050506/eab308?text=Autografo+Pele'
+    imagem: getAssetUrl('Camisa Santos FC Autografada emoldurada.png')
   },
   {
-    id: 16,
+    id: 15,
     nome: 'Capacete Réplica 1:2 Assinado Ayrton Senna 1991',
     categoria: 'Autografados',
     ano: '1991',
     precoAntigo: 9500.00,
     preco: 7900.00,
-    imagem: 'https://placehold.co/300x220/050506/bef264?text=Senna+1991+COA'
+    imagem: getAssetUrl('Capacete de Corrida Ayrton Senna.png')
   }
 ])
 
@@ -523,30 +541,25 @@ const temAlgumFiltroAtivo = computed(() => {
 // Filtragem + Ordenação combinadas
 const produtosFiltradosEOrdenados = computed(() => {
   const filtrados = produtos.value.filter(p => {
-    // 1. Categoria
     if (categoriaSelecionada.value === 'Em Oferta') {
       if (!(p.precoAntigo && p.precoAntigo > p.preco)) return false
     } else if (categoriaSelecionada.value !== 'Todos') {
       if (p.categoria !== categoriaSelecionada.value) return false
     }
 
-    // 2. Disponibilidade / Oferta
     if (filtroDisponivel.value === 'oferta') {
       if (!(p.precoAntigo && p.precoAntigo > p.preco)) return false
     }
 
-    // 3. Faixa de Preço
     if (filtroPreco.value === 'ate1500' && p.preco > 1500) return false
     if (filtroPreco.value === '1500a3500' && (p.preco < 1500 || p.preco > 3500)) return false
     if (filtroPreco.value === 'acima3500' && p.preco <= 3500) return false
 
-    // 4. Década / Ano
     const anoNum = Number(p.ano)
     if (filtroEpoca.value === '90' && anoNum >= 2000) return false
     if (filtroEpoca.value === '2000' && (anoNum < 2000 || anoNum >= 2010)) return false
     if (filtroEpoca.value === 'recentes' && anoNum < 2010) return false
 
-    // 5. Busca por texto
     const termo = termoBusca.value.toLowerCase()
     const bateTexto =
       p.nome.toLowerCase().includes(termo) ||
@@ -556,7 +569,6 @@ const produtosFiltradosEOrdenados = computed(() => {
     return bateTexto
   })
 
-  // Ordenação
   const lista = [...filtrados]
   if (ordenacao.value === 'menor-preco') {
     lista.sort((a, b) => a.preco - b.preco)
@@ -908,7 +920,6 @@ function sair() {
   padding: 28px 24px 60px;
 }
 
-/* Barra horizontal de categorias (Imagem 1) */
 .categorias-pills {
   display: flex;
   flex-wrap: wrap;
@@ -939,7 +950,6 @@ function sair() {
   border-color: #e10600;
 }
 
-/* NOVA BARRA DE FILTRAR E ORDENAR POR (Imagem 2) */
 .toolbar-filtros {
   display: flex;
   flex-wrap: wrap;

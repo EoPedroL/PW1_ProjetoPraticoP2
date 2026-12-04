@@ -1,7 +1,5 @@
-<script setup>
-import HelloWorld from './components/HelloWorld.vue'
-</script>
+import { createApp } from 'vue'
+import './style.css'
+import App from './App.vue
 
-<template>
-  <HelloWorld />
-</template>
+createApp(App) .mount('#app')

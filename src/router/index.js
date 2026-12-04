@@ -8,23 +8,13 @@ const routes = [
   { 
     path: '/catalogo', 
     name: 'Catalogo', 
-    component: CatalogoView,
-    meta: { requerAuth: true }
+    component: CatalogoView
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
-})
-
-router.beforeEach((to, from, next) => {
-  const usuarioLogado = localStorage.getItem('usuarioLogado')
-  if (to.meta.requerAuth && !usuarioLogado) {
-    next('/login')
-  } else {
-    next()
-  }
 })
 
 export default router

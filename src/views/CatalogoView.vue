@@ -94,20 +94,17 @@ const mostrarCarrinho = ref(false)
 
 const categorias = [
   'Todos',
-  'Videogames Antigos',
-  'Bolas de Futebol',
-  'Chuteiras Raras',
-  'Camisas de Time',
-  'LEGOs Raros',
-  'Autografados'
+  'Tecnologia',
+  'Esportes',
+  'Geek'
 ]
 
 const produtos = ref([
-  // 1. Videogames Antigos
+  // Tecnologia
   {
     id: 1,
     nome: 'Super Nintendo (SNES) na Caixa',
-    categoria: 'Videogames Antigos',
+    categoria: 'Tecnologia',
     raridade: 'Lendário',
     ano: '1997',
     descricao: 'Console original completo com berço de isopor, manuais, 1 controle e Super Mario World.',
@@ -117,7 +114,7 @@ const produtos = ref([
   {
     id: 2,
     nome: 'Nintendo 64 Atomic Purple Translúcido',
-    categoria: 'Videogames Antigos',
+    categoria: 'Tecnologia',
     raridade: 'Edição Limitada',
     ano: '1998',
     descricao: 'Versão roxa transparente com Expansion Pak instalado e controle analógico original firme.',
@@ -125,11 +122,11 @@ const produtos = ref([
     imagem: 'https://placehold.co/300x220/161b22/bc8cff?text=N64+Atomic+Purple'
   },
 
-  // 2. Bolas de Futebol Antigas
+  // Esportes
   {
     id: 3,
     nome: 'Bola Adidas Jabulani — Copa 2010',
-    categoria: 'Bolas de Futebol',
+    categoria: 'Esportes',
     raridade: 'Edição Limitada',
     ano: '2010',
     descricao: 'Official Match Ball da Copa da África do Sul com selo FIFA Approved e caixa original.',
@@ -139,41 +136,37 @@ const produtos = ref([
   {
     id: 4,
     nome: 'Bola Adidas Teamgeist — Copa 2006',
-    categoria: 'Bolas de Futebol',
+    categoria: 'Esportes',
     raridade: 'Lendário',
     ano: '2006',
     descricao: 'Modelo oficial da Copa da Alemanha com painéis termossoldados e acabamento dourado.',
     preco: 2100.00,
     imagem: 'https://placehold.co/300x220/161b22/f0883e?text=Teamgeist+2006'
   },
-
-  // 3. Chuteiras Antigas / Raras
   {
     id: 5,
     nome: 'Nike Mercurial Vapor R9 Cromada',
-    categoria: 'Chuteiras Raras',
+    categoria: 'Esportes',
     raridade: 'Lendário',
     ano: '2002',
-    descricao: 'Edição icônica usada por Ronaldo Fenômeno na Copa de 2002, travas SG e sacola original.',
+    descricao: 'Chuteira icônica usada por Ronaldo Fenômeno na Copa de 2002, travas SG e sacola original.',
     preco: 3400.00,
     imagem: 'https://placehold.co/300x220/161b22/f0883e?text=Mercurial+R9+2002'
   },
   {
     id: 6,
     nome: 'Adidas Predator Mania Champagne',
-    categoria: 'Chuteiras Raras',
+    categoria: 'Esportes',
     raridade: 'Edição Limitada',
     ano: '2002',
-    descricao: 'Couro de canguru, língua dobrável com elástico clássico e elementos de borracha no peito do pé.',
+    descricao: 'Chuteira em couro de canguru, língua dobrável com elástico clássico e detalhes em borracha.',
     preco: 2950.00,
     imagem: 'https://placehold.co/300x220/161b22/58a6ff?text=Predator+Mania'
   },
-
-  // 4. Camisas de Time Antigas / Raras
   {
     id: 7,
     nome: 'Camisa Brasil 1998 — Ronaldo #9',
-    categoria: 'Camisas de Time',
+    categoria: 'Esportes',
     raridade: 'Lendário',
     ano: '1998',
     descricao: 'Manto titular Nike da Copa da França com gola verde clássica, tecido original de época.',
@@ -183,41 +176,17 @@ const produtos = ref([
   {
     id: 8,
     nome: 'Camisa Milan 2006/07 — Kaká #22',
-    categoria: 'Camisas de Time',
+    categoria: 'Esportes',
     raridade: 'Raro',
     ano: '2007',
     descricao: 'Uniforme titular Adidas da conquista da Champions League com patch oficial na manga.',
     preco: 980.00,
     imagem: 'https://placehold.co/300x220/161b22/f0883e?text=Milan+2007+Kaka'
   },
-
-  // 5. LEGOs Antigos / Raros
   {
     id: 9,
-    nome: 'LEGO Star Wars Millennium Falcon UCS',
-    categoria: 'LEGOs Raros',
-    raridade: 'Edição Limitada',
-    ano: '2007',
-    descricao: 'Set Ultimate Collector Series (10179) com 5.197 peças, certificado e manual espiral.',
-    preco: 5800.00,
-    imagem: 'https://placehold.co/300x220/161b22/bc8cff?text=LEGO+Falcon+UCS'
-  },
-  {
-    id: 10,
-    nome: 'LEGO Castelo Black Falcons Fortress',
-    categoria: 'LEGOs Raros',
-    raridade: 'Raro',
-    ano: '1986',
-    descricao: 'Clássico medieval da linha Legoland (6074) completo com minifiguras e bandeiras originais.',
-    preco: 1750.00,
-    imagem: 'https://placehold.co/300x220/161b22/58a6ff?text=LEGO+Castle+1986'
-  },
-
-  // 6. Itens Autografados por Famosos
-  {
-    id: 11,
     nome: 'Camisa Santos Autografada pelo Pelé',
-    categoria: 'Autografados',
+    categoria: 'Esportes',
     raridade: 'Lendário',
     ano: '2012',
     descricao: 'Peça emoldurada com assinatura certificada (COA) do Rei do Futebol em caneta permanente.',
@@ -225,14 +194,36 @@ const produtos = ref([
     imagem: 'https://placehold.co/300x220/161b22/f0883e?text=Autografo+Pele'
   },
   {
-    id: 12,
+    id: 10,
     nome: 'Capacete Miniatura Ayrton Senna 1991',
-    categoria: 'Autografados',
+    categoria: 'Esportes',
     raridade: 'Lendário',
     ano: '1991',
     descricao: 'Réplica escala 1:2 assinada na viseira com certificado de autenticidade e redoma de vidro.',
     preco: 7900.00,
     imagem: 'https://placehold.co/300x220/161b22/7ee787?text=Senna+1991+COA'
+  },
+
+  // Geek
+  {
+    id: 11,
+    nome: 'LEGO Star Wars Millennium Falcon UCS',
+    categoria: 'Geek',
+    raridade: 'Edição Limitada',
+    ano: '2007',
+    descricao: 'Set Ultimate Collector Series (10179) com 5.197 peças, certificado e manual espiral.',
+    preco: 5800.00,
+    imagem: 'https://placehold.co/300x220/161b22/bc8cff?text=LEGO+Falcon+UCS'
+  },
+  {
+    id: 12,
+    nome: 'LEGO Castelo Black Falcons Fortress',
+    categoria: 'Geek',
+    raridade: 'Raro',
+    ano: '1986',
+    descricao: 'Clássico medieval da linha Legoland (6074) completo com minifiguras e bandeiras originais.',
+    preco: 1750.00,
+    imagem: 'https://placehold.co/300x220/161b22/58a6ff?text=LEGO+Castle+1986'
   }
 ])
 

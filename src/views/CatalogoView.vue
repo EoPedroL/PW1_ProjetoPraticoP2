@@ -10,7 +10,6 @@
 
       <!-- NAVBAR PRINCIPAL -->
       <header class="navbar">
-        <!-- Canto Esquerdo: Menu 3 Linhas + Lupa -->
         <div class="nav-esquerda">
           <button class="icon-btn" @click="abrirMenuCategorias" title="Categorias">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -28,12 +27,10 @@
           </button>
         </div>
 
-        <!-- Centro: Logo -->
-        <div class="nav-centro" @click="categoriaSelecionada = 'Todos'; termoBusca = ''">
+        <div class="nav-centro" @click="resetarTudo">
           <span class="logo-texto">RELIC<span class="logo-destaque">VAULT</span></span>
         </div>
 
-        <!-- Canto Direito: Perfil + Bolsa/Carrinho -->
         <div class="nav-direita">
           <div class="perfil-wrapper">
             <button class="icon-btn" @click="menuPerfilAberto = !menuPerfilAberto" title="Perfil">
@@ -43,7 +40,6 @@
               </svg>
             </button>
 
-            <!-- Dropdown de Perfil -->
             <div v-if="menuPerfilAberto" class="dropdown-perfil">
               <div class="perfil-info">
                 <span class="perfil-tag">CURADOR ATIVO</span>
@@ -83,7 +79,8 @@
 
       <!-- ÁREA PRINCIPAL DO CATÁLOGO -->
       <main class="catalogo-main">
-        <!-- Pílulas rápidas de categoria -->
+        
+        <!-- 1. PÍLULAS DE CATEGORIAS (Sua Imagem 1) -->
         <div class="categorias-pills">
           <button
             v-for="cat in categoriasMenu"
@@ -95,24 +92,84 @@
           </button>
         </div>
 
-        <div class="cabecalho-secao">
-          <div>
-            <h2>{{ categoriaSelecionada === 'Todos' ? 'Acervo Completo' : categoriaSelecionada }}</h2>
-            <p>{{ produtosFiltrados.length }} {{ produtosFiltrados.length === 1 ? 'peça encontrada' : 'peças encontradas' }}</p>
+        <!-- 2. BARRA DE FILTRAR E ORDENAR POR (Sua Imagem 2) -->
+        <div class="toolbar-filtros">
+          <!-- Esquerda: Filtrar -->
+          <div class="filtros-esquerda">
+            <span class="toolbar-label">Filtrar:</span>
+
+            <!-- Filtro: Disponível / Oferta -->
+            <div class="filtro-dropdown-wrapper">
+              <button class="filtro-trigger" @click="alternarDropdownFiltro('disponivel')">
+                <span>{{ labelFiltroDisponivel }}</span>
+                <span class="chevron">⌄</span>
+              </button>
+              <div v-if="dropdownAberto === 'disponivel'" class="filtro-menu">
+                <button :class="{ ativo: filtroDisponivel === 'todos' }" @click="selecionarFiltroDisponivel('todos')">Todos os itens</button>
+                <button :class="{ ativo: filtroDisponivel === 'estoque' }" @click="selecionarFiltroDisponivel('estoque')">Pronta entrega</button>
+                <button :class="{ ativo: filtroDisponivel === 'oferta' }" @click="selecionarFiltroDisponivel('oferta')">Apenas com desconto</button>
+              </div>
+            </div>
+
+            <!-- Filtro: Preço -->
+            <div class="filtro-dropdown-wrapper">
+              <button class="filtro-trigger" @click="alternarDropdownFiltro('preco')">
+                <span>{{ labelFiltroPreco }}</span>
+                <span class="chevron">⌄</span>
+              </button>
+              <div v-if="dropdownAberto === 'preco'" class="filtro-menu">
+                <button :class="{ ativo: filtroPreco === 'todos' }" @click="selecionarFiltroPreco('todos')">Qualquer preço</button>
+                <button :class="{ ativo: filtroPreco === 'ate1500' }" @click="selecionarFiltroPreco('ate1500')">Até R$ 1.500</button>
+                <button :class="{ ativo: filtroPreco === '1500a3500' }" @click="selecionarFiltroPreco('1500a3500')">R$ 1.500 a R$ 3.500</button>
+                <button :class="{ ativo: filtroPreco === 'acima3500' }" @click="selecionarFiltroPreco('acima3500')">Acima de R$ 3.500</button>
+              </div>
+            </div>
+
+            <!-- Filtro: Mais filtros (Época / Ano) -->
+            <div class="filtro-dropdown-wrapper">
+              <button class="filtro-trigger" @click="alternarDropdownFiltro('epoca')">
+                <span>{{ labelFiltroEpoca }}</span>
+                <span class="chevron">⌄</span>
+              </button>
+              <div v-if="dropdownAberto === 'epoca'" class="filtro-menu">
+                <button :class="{ ativo: filtroEpoca === 'todos' }" @click="selecionarFiltroEpoca('todos')">Todas as décadas</button>
+                <button :class="{ ativo: filtroEpoca === '90' }" @click="selecionarFiltroEpoca('90')">Clássicos (Anos 80/90)</button>
+                <button :class="{ ativo: filtroEpoca === '2000' }" @click="selecionarFiltroEpoca('2000')">Anos 2000</button>
+                <button :class="{ ativo: filtroEpoca === 'recentes' }" @click="selecionarFiltroEpoca('recentes')">2010 em diante</button>
+              </div>
+            </div>
+
+            <button v-if="temAlgumFiltroAtivo" class="btn-reset-inline" @click="resetarTudo">
+              Limpar ✕
+            </button>
           </div>
 
-          <button v-if="categoriaSelecionada !== 'Todos' || termoBusca" class="btn-limpar-filtro" @click="categoriaSelecionada = 'Todos'; termoBusca = ''">
-            Limpar filtros ✕
-          </button>
+          <!-- Direita: Ordenar por + Contador -->
+          <div class="filtros-direita">
+            <label for="select-ordem" class="toolbar-label">Ordenar por:</label>
+            <div class="select-wrapper">
+              <select id="select-ordem" v-model="ordenacao" class="select-ordenar">
+                <option value="destaque">Em destaque</option>
+                <option value="menor-preco">Preço: menor ao maior</option>
+                <option value="maior-preco">Preço: maior ao menor</option>
+                <option value="mais-antigos">Ano: mais antigos</option>
+                <option value="mais-recentes">Ano: mais recentes</option>
+              </select>
+            </div>
+            <span class="contador-produtos">
+              {{ produtosFiltradosEOrdenados.length }} {{ produtosFiltradosEOrdenados.length === 1 ? 'produto' : 'produtos' }}
+            </span>
+          </div>
         </div>
 
-        <p v-if="produtosFiltrados.length === 0" class="sem-resultados">
-          Nenhuma peça encontrada para "{{ termoBusca }}".
+        <!-- 3. GRID DE PRODUTOS -->
+        <p v-if="produtosFiltradosEOrdenados.length === 0" class="sem-resultados">
+          Nenhuma peça encontrada com os filtros selecionados.
         </p>
 
         <div v-else class="grid-produtos">
           <ProductCard
-            v-for="item in produtosFiltrados"
+            v-for="item in produtosFiltradosEOrdenados"
             :key="item.id"
             :produto="item"
             @adicionar="adicionarAoCarrinho"
@@ -248,7 +305,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import ProductCard from '../components/ProductCard.vue'
 
-// Estados de Usuário e Modal de Bloqueio
+// Estados de Usuário e Modal
 const usuario = ref({ nome: 'Visitante', email: '' })
 const estaLogado = ref(false)
 const modalLoginAberto = ref(false)
@@ -269,9 +326,14 @@ const menuPerfilAberto = ref(false)
 const buscaAberta = ref(false)
 const inputBuscaRef = ref(null)
 
-// Estados de Filtro e Carrinho
+// Estados de Filtro e Ordenação
 const termoBusca = ref('')
 const categoriaSelecionada = ref('Todos')
+const dropdownAberto = ref(null) // 'disponivel' | 'preco' | 'epoca' | null
+const filtroDisponivel = ref('todos')
+const filtroPreco = ref('todos')
+const filtroEpoca = ref('todos')
+const ordenacao = ref('destaque')
 const carrinho = ref([])
 
 const categoriasMenu = [
@@ -284,9 +346,7 @@ const categoriasMenu = [
   { nome: 'Autografados', icone: '✍️' }
 ]
 
-// Nota: Apenas os itens com "precoAntigo" exibem o selo vermelho de desconto (-XX%) e o "De R$ ... por apenas"
 const produtos = ref([
-  // Tecnologia
   {
     id: 1,
     nome: 'Super Nintendo (SNES) Baby Completo na Caixa',
@@ -301,7 +361,7 @@ const produtos = ref([
     nome: 'Nintendo 64 Atomic Purple Translúcido',
     categoria: 'Tecnologia',
     ano: '1998',
-    preco: 1320.00, // Sem desconto
+    preco: 1320.00,
     imagem: 'https://placehold.co/300x220/050506/a855f7?text=N64+Atomic+Purple'
   },
   {
@@ -313,8 +373,6 @@ const produtos = ref([
     preco: 1190.00,
     imagem: 'https://placehold.co/300x220/050506/facc15?text=Game+Boy+Pikachu'
   },
-
-  // Esportes
   {
     id: 4,
     nome: 'Bola Adidas Jabulani — Copa 2010 (Match Ball)',
@@ -329,7 +387,7 @@ const produtos = ref([
     nome: 'Bola Adidas Teamgeist — Copa 2006 Alemanha',
     categoria: 'Esportes',
     ano: '2006',
-    preco: 2100.00, // Sem desconto
+    preco: 2100.00,
     imagem: 'https://placehold.co/300x220/050506/f97316?text=Teamgeist+2006'
   },
   {
@@ -346,7 +404,7 @@ const produtos = ref([
     nome: 'Adidas Predator Mania Champagne (Couro Canguru)',
     categoria: 'Esportes',
     ano: '2002',
-    preco: 2950.00, // Sem desconto
+    preco: 2950.00,
     imagem: 'https://placehold.co/300x220/050506/e10600?text=Predator+Mania'
   },
   {
@@ -363,11 +421,9 @@ const produtos = ref([
     nome: 'Camisa AC Milan 2006/07 — Kaká #22',
     categoria: 'Esportes',
     ano: '2007',
-    preco: 980.00, // Sem desconto
+    preco: 980.00,
     imagem: 'https://placehold.co/300x220/050506/ef4444?text=Milan+2007+Kaka'
   },
-
-  // Geek
   {
     id: 10,
     nome: 'LEGO Star Wars Millennium Falcon UCS (5197 pcs)',
@@ -382,11 +438,9 @@ const produtos = ref([
     nome: 'LEGO Castelo Medieval Black Falcons Fortress',
     categoria: 'Geek',
     ano: '1986',
-    preco: 1750.00, // Sem desconto
+    preco: 1750.00,
     imagem: 'https://placehold.co/300x220/050506/38bdf8?text=LEGO+Castle+1986'
   },
-
-  // Automobilismo
   {
     id: 12,
     nome: 'Fórmula 1 — Mercedes AMG W14 (1642 peças)',
@@ -398,7 +452,7 @@ const produtos = ref([
   },
   {
     id: 13,
-    nome: 'Ferrari 488 GTE Endurace Edition (1677 peças)',
+    nome: 'Ferrari 488 GTE Endurance Edition (1677 peças)',
     categoria: 'Automobilismo',
     ano: '2022',
     precoAntigo: 1199.90,
@@ -410,17 +464,15 @@ const produtos = ref([
     nome: 'Miniatura McLaren MP4/4 Ayrton Senna 1:18',
     categoria: 'Automobilismo',
     ano: '1988',
-    preco: 1490.00, // Sem desconto
+    preco: 1490.00,
     imagem: 'https://placehold.co/300x220/050506/facc15?text=McLaren+MP4%2F4'
   },
-
-  // Autografados
   {
     id: 15,
     nome: 'Camisa Santos Autografada pelo Pelé (Com COA)',
     categoria: 'Autografados',
     ano: '2012',
-    preco: 6500.00, // Sem desconto
+    preco: 6500.00,
     imagem: 'https://placehold.co/300x220/050506/eab308?text=Autografo+Pele'
   },
   {
@@ -434,27 +486,123 @@ const produtos = ref([
   }
 ])
 
-const produtosFiltrados = computed(() => {
-  return produtos.value.filter(p => {
-    let bateCategoria = true
+// Labels dinâmicos dos botões de filtro
+const labelFiltroDisponivel = computed(() => {
+  if (filtroDisponivel.value === 'oferta') return 'Em oferta'
+  if (filtroDisponivel.value === 'estoque') return 'Em estoque'
+  return 'Disponível'
+})
+
+const labelFiltroPreco = computed(() => {
+  if (filtroPreco.value === 'ate1500') return 'Até R$ 1.500'
+  if (filtroPreco.value === '1500a3500') return 'R$ 1.500 - 3.500'
+  if (filtroPreco.value === 'acima3500') return '+ R$ 3.500'
+  return 'Preço'
+})
+
+const labelFiltroEpoca = computed(() => {
+  if (filtroEpoca.value === '90') return 'Anos 80/90'
+  if (filtroEpoca.value === '2000') return 'Anos 2000'
+  if (filtroEpoca.value === 'recentes') return '2010+'
+  return 'Mais filtros'
+})
+
+const temAlgumFiltroAtivo = computed(() => {
+  return (
+    categoriaSelecionada.value !== 'Todos' ||
+    filtroDisponivel.value !== 'todos' ||
+    filtroPreco.value !== 'todos' ||
+    filtroEpoca.value !== 'todos' ||
+    termoBusca.value !== ''
+  )
+})
+
+// Filtragem + Ordenação combinadas
+const produtosFiltradosEOrdenados = computed(() => {
+  const filtrados = produtos.value.filter(p => {
+    // 1. Categoria
     if (categoriaSelecionada.value === 'Em Oferta') {
-      bateCategoria = Boolean(p.precoAntigo && p.precoAntigo > p.preco)
+      if (!(p.precoAntigo && p.precoAntigo > p.preco)) return false
     } else if (categoriaSelecionada.value !== 'Todos') {
-      bateCategoria = p.categoria === categoriaSelecionada.value
+      if (p.categoria !== categoriaSelecionada.value) return false
     }
 
+    // 2. Disponibilidade / Oferta
+    if (filtroDisponivel.value === 'oferta') {
+      if (!(p.precoAntigo && p.precoAntigo > p.preco)) return false
+    }
+
+    // 3. Faixa de Preço
+    if (filtroPreco.value === 'ate1500' && p.preco > 1500) return false
+    if (filtroPreco.value === '1500a3500' && (p.preco < 1500 || p.preco > 3500)) return false
+    if (filtroPreco.value === 'acima3500' && p.preco <= 3500) return false
+
+    // 4. Década / Ano
+    const anoNum = Number(p.ano)
+    if (filtroEpoca.value === '90' && anoNum >= 2000) return false
+    if (filtroEpoca.value === '2000' && (anoNum < 2000 || anoNum >= 2010)) return false
+    if (filtroEpoca.value === 'recentes' && anoNum < 2010) return false
+
+    // 5. Busca por texto
     const termo = termoBusca.value.toLowerCase()
-    const bateTexto = p.nome.toLowerCase().includes(termo) || p.categoria.toLowerCase().includes(termo) || p.ano.includes(termo)
-    return bateCategoria && bateTexto
+    const bateTexto =
+      p.nome.toLowerCase().includes(termo) ||
+      p.categoria.toLowerCase().includes(termo) ||
+      p.ano.includes(termo)
+
+    return bateTexto
   })
+
+  // Ordenação
+  const lista = [...filtrados]
+  if (ordenacao.value === 'menor-preco') {
+    lista.sort((a, b) => a.preco - b.preco)
+  } else if (ordenacao.value === 'maior-preco') {
+    lista.sort((a, b) => b.preco - a.preco)
+  } else if (ordenacao.value === 'mais-antigos') {
+    lista.sort((a, b) => Number(a.ano) - Number(b.ano))
+  } else if (ordenacao.value === 'mais-recentes') {
+    lista.sort((a, b) => Number(b.ano) - Number(a.ano))
+  }
+  return lista
 })
 
 const totalCarrinho = computed(() => {
   return carrinho.value.reduce((soma, item) => soma + item.preco, 0)
 })
 
+function alternarDropdownFiltro(tipo) {
+  dropdownAberto.value = dropdownAberto.value === tipo ? null : tipo
+}
+
+function selecionarFiltroDisponivel(val) {
+  filtroDisponivel.value = val
+  dropdownAberto.value = null
+}
+
+function selecionarFiltroPreco(val) {
+  filtroPreco.value = val
+  dropdownAberto.value = null
+}
+
+function selecionarFiltroEpoca(val) {
+  filtroEpoca.value = val
+  dropdownAberto.value = null
+}
+
+function resetarTudo() {
+  categoriaSelecionada.value = 'Todos'
+  filtroDisponivel.value = 'todos'
+  filtroPreco.value = 'todos'
+  filtroEpoca.value = 'todos'
+  ordenacao.value = 'destaque'
+  termoBusca.value = ''
+  dropdownAberto.value = null
+}
+
 function abrirMenuCategorias() {
   menuPerfilAberto.value = false
+  dropdownAberto.value = null
   menuCategoriasAberto.value = true
 }
 
@@ -465,6 +613,7 @@ function selecionarCategoria(cat) {
 
 function abrirCarrinho() {
   menuPerfilAberto.value = false
+  dropdownAberto.value = null
   carrinhoAberto.value = true
 }
 
@@ -756,59 +905,151 @@ function sair() {
   padding: 28px 24px 60px;
 }
 
-/* Barra horizontal de categorias */
+/* Barra horizontal de categorias (Imagem 1) */
 .categorias-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 26px;
+  gap: 12px;
+  margin-bottom: 28px;
 }
 
 .pill-cat {
   background: #141416;
-  color: #a1a1aa;
+  color: #e4e4e7;
   border: 1px solid #27272a;
-  padding: 8px 16px;
+  padding: 10px 20px;
   border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
-.pill-cat:hover,
+.pill-cat:hover {
+  border-color: #52525b;
+  background: #1c1c1f;
+}
+
 .pill-cat.ativo {
   background: #e10600;
   color: #ffffff;
   border-color: #e10600;
 }
 
-.cabecalho-secao {
+/* NOVA BARRA DE FILTRAR E ORDENAR POR (Imagem 2) */
+.toolbar-filtros {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 24px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 24px;
+  font-size: 0.88rem;
+  color: #a1a1aa;
 }
 
-.cabecalho-secao h2 {
-  font-size: 1.5rem;
+.filtros-esquerda,
+.filtros-direita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.toolbar-label {
+  color: #71717a;
+}
+
+.filtro-dropdown-wrapper {
+  position: relative;
+}
+
+.filtro-trigger {
+  background: transparent;
+  border: none;
+  color: #d4d4d8;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  transition: color 0.2s;
+}
+
+.filtro-trigger:hover {
   color: #ffffff;
 }
 
-.cabecalho-secao p {
-  font-size: 0.85rem;
-  color: #a1a1aa;
-  margin-top: 4px;
+.chevron {
+  font-size: 1rem;
+  line-height: 1;
+  transform: translateY(-2px);
 }
 
-.btn-limpar-filtro {
-  background: #18181b;
-  color: #e4e4e7;
-  border: 1px solid #3f3f46;
-  padding: 7px 14px;
+.filtro-menu {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  min-width: 200px;
+  background: #141416;
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.filtro-menu button {
+  background: transparent;
+  border: none;
+  color: #d4d4d8;
+  text-align: left;
+  padding: 9px 12px;
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   cursor: pointer;
+}
+
+.filtro-menu button:hover,
+.filtro-menu button.ativo {
+  background: #27272a;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-reset-inline {
+  background: rgba(225, 6, 0, 0.15);
+  color: #ff4d4d;
+  border: 1px solid rgba(225, 6, 0, 0.3);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.select-ordenar {
+  background: #0b0b0c;
+  color: #e4e4e7;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 0.86rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.select-ordenar:hover,
+.select-ordenar:focus {
+  border-color: #52525b;
+}
+
+.contador-produtos {
+  color: #71717a;
+  font-size: 0.86rem;
 }
 
 .grid-produtos {

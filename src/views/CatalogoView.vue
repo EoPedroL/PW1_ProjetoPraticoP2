@@ -5,8 +5,8 @@
       
       <!-- Faixa de Aviso Superior -->
       <div class="top-banner">
-        <span>⚡ ACERVO EXCLUSIVO DE COLECIONADORES • 15% OFF NO PIX ⚡</span>
-      </div>
+        <span>⚡ RAAR COLECIONÁVEIS • PEÇAS ÚNICAS • 15% OFF NO PIX ⚡</span>
+    </div>
 
       <!-- NAVBAR PRINCIPAL -->
       <header class="navbar">
@@ -27,8 +27,8 @@
           </button>
         </div>
 
-        <div class="nav-centro" @click="resetarTudo">
-          <span class="logo-texto">RELIC<span class="logo-destaque">VAULT</span></span>
+       <div class="nav-centro" @click="resetarTudo">
+            <span class="logo-texto">RAA<span class="logo-destaque">R</span></span>
         </div>
 
         <div class="nav-direita">
@@ -271,8 +271,8 @@
           <div class="badge">ACESSO RESTRITO</div>
           <h2>Identifique-se para continuar</h2>
           <p class="subtitulo">
-            Para explorar o acervo completo e reservar relíquias, faça login no cofre.
-          </p>
+                Para explorar o acervo exclusivo da RAAR e reservar peças, identifique-se abaixo.
+            </p>
 
           <form @submit.prevent="fazerLoginModal">
             <div class="campo">
@@ -302,6 +302,7 @@
 </template>
 
 <script setup>
+document.title = 'RAAR — Acervo de Colecionáveis'
 import { ref, computed, onMounted, nextTick } from 'vue'
 import ProductCard from '../components/ProductCard.vue'
 
@@ -317,6 +318,8 @@ const usuarioValido = {
   email: 'admin@teste.com',
   senha: '123456',
   nome: 'Curador Admin'
+  
+
 }
 
 // Estados dos Menus e Gavetas

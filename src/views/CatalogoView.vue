@@ -5,10 +5,10 @@
       
       <!-- Faixa de Aviso Superior -->
       <div class="top-banner">
-        <span> ACERVO EXCLUSIVO DE COLECIONADORES • PEÇAS CERTIFICADAS </span>
+        <span>⚡ ACERVO EXCLUSIVO DE COLECIONADORES • 15% OFF NO PIX ⚡</span>
       </div>
 
-      <!-- NAVBAR PRINCIPAL (Estilo Referência) -->
+      <!-- NAVBAR PRINCIPAL -->
       <header class="navbar">
         <!-- Canto Esquerdo: Menu 3 Linhas + Lupa -->
         <div class="nav-esquerda">
@@ -43,7 +43,7 @@
               </svg>
             </button>
 
-            <!-- Dropdown de Perfil (Nome, E-mail e Sair) -->
+            <!-- Dropdown de Perfil -->
             <div v-if="menuPerfilAberto" class="dropdown-perfil">
               <div class="perfil-info">
                 <span class="perfil-tag">CURADOR ATIVO</span>
@@ -64,14 +64,14 @@
         </div>
       </header>
 
-      <!-- BARRA DE PESQUISA EXPANSÍVEL (Igual à imagem 3) -->
+      <!-- BARRA DE PESQUISA EXPANSÍVEL -->
       <div v-if="buscaAberta" class="search-bar-container">
         <div class="search-input-box">
           <input
             ref="inputBuscaRef"
             v-model="termoBusca"
             type="text"
-            placeholder="Pesquisar relíquia, console, jogador, ano..."
+            placeholder="Pesquisar relíquia, console, jogador, F1, LEGO..."
           />
           <svg class="search-icon-inner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="11" cy="11" r="7" />
@@ -83,10 +83,22 @@
 
       <!-- ÁREA PRINCIPAL DO CATÁLOGO -->
       <main class="catalogo-main">
+        <!-- Pílulas rápidas de categoria -->
+        <div class="categorias-pills">
+          <button
+            v-for="cat in categoriasMenu"
+            :key="cat.nome"
+            :class="['pill-cat', { ativo: categoriaSelecionada === cat.nome }]"
+            @click="categoriaSelecionada = cat.nome"
+          >
+            {{ cat.icone }} {{ cat.nome }}
+          </button>
+        </div>
+
         <div class="cabecalho-secao">
           <div>
-            <h2>{{ categoriaSelecionada === 'Todos' ? 'Todas as Relíquias' : categoriaSelecionada }}</h2>
-            <p>{{ produtosFiltrados.length }} {{ produtosFiltrados.length === 1 ? 'peça disponível' : 'peças disponíveis' }}</p>
+            <h2>{{ categoriaSelecionada === 'Todos' ? 'Acervo Completo' : categoriaSelecionada }}</h2>
+            <p>{{ produtosFiltrados.length }} {{ produtosFiltrados.length === 1 ? 'peça encontrada' : 'peças encontradas' }}</p>
           </div>
 
           <button v-if="categoriaSelecionada !== 'Todos' || termoBusca" class="btn-limpar-filtro" @click="categoriaSelecionada = 'Todos'; termoBusca = ''">
@@ -109,7 +121,7 @@
       </main>
     </div>
 
-    <!-- GAVETA ESQUERDA: MENU DE CATEGORIAS (Igual à imagem 4) -->
+    <!-- GAVETA ESQUERDA: MENU DE CATEGORIAS -->
     <div v-if="menuCategoriasAberto" class="drawer-backdrop" @click.self="menuCategoriasAberto = false">
       <aside class="drawer drawer-esquerda">
         <div class="drawer-topo-esq">
@@ -136,7 +148,7 @@
       </aside>
     </div>
 
-    <!-- GAVETA DIREITA: CARRINHO / SACOLA (Igual à imagem 2) -->
+    <!-- GAVETA DIREITA: CARRINHO / SACOLA -->
     <div v-if="carrinhoAberto" class="drawer-backdrop" @click.self="carrinhoAberto = false">
       <aside class="drawer drawer-direita">
         <div class="drawer-header-dir">
@@ -144,7 +156,6 @@
           <button class="icon-btn" @click="carrinhoAberto = false">✕</button>
         </div>
 
-        <!-- Estado Vazio + Sugestão "Complete seu carrinho" -->
         <div v-if="carrinho.length === 0" class="carrinho-vazio-box">
           <p class="vazio-titulo">Seu carrinho está vazio</p>
           <button class="btn-continuar" @click="carrinhoAberto = false">
@@ -166,7 +177,6 @@
           </div>
         </div>
 
-        <!-- Lista de Itens no Carrinho -->
         <div v-else class="carrinho-cheio-box">
           <ul class="itens-drawer-lista">
             <li v-for="(item, index) in carrinho" :key="index" class="item-drawer">
@@ -185,8 +195,12 @@
               <span>Subtotal</span>
               <strong>R$ {{ totalCarrinho.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) }}</strong>
             </div>
+            <div class="subtotal-row pix-total">
+              <span>No PIX (15% OFF)</span>
+              <strong>R$ {{ (totalCarrinho * 0.85).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) }}</strong>
+            </div>
             <button class="btn-checkout" @click="finalizarReserva">
-              FINALIZAR RESERVA
+              FINALIZAR PEDIDO
             </button>
           </div>
         </div>
@@ -262,144 +276,175 @@ const carrinho = ref([])
 
 const categoriasMenu = [
   { nome: 'Todos', icone: '🔥' },
+  { nome: 'Em Oferta', icone: '🏷️' },
   { nome: 'Tecnologia', icone: '🕹️' },
   { nome: 'Esportes', icone: '⚽' },
-  { nome: 'Geek', icone: '🧱' }
+  { nome: 'Geek', icone: '🧱' },
+  { nome: 'Automobilismo', icone: '🏎️' },
+  { nome: 'Autografados', icone: '✍️' }
 ]
 
+// Nota: Apenas os itens com "precoAntigo" exibem o selo vermelho de desconto (-XX%) e o "De R$ ... por apenas"
 const produtos = ref([
   // Tecnologia
   {
     id: 1,
-    nome: 'Super Nintendo (SNES) na Caixa',
+    nome: 'Super Nintendo (SNES) Baby Completo na Caixa',
     categoria: 'Tecnologia',
-    raridade: 'Lendário',
     ano: '1997',
-    descricao: 'Console original completo com berço de isopor, manuais, 1 controle e Super Mario World.',
+    precoAntigo: 2299.90,
     preco: 1450.00,
-    imagem: 'https://placehold.co/300x220/141416/e11d48?text=SNES+1997'
+    imagem: 'https://placehold.co/300x220/050506/ffffff?text=SNES+1997'
   },
   {
     id: 2,
     nome: 'Nintendo 64 Atomic Purple Translúcido',
     categoria: 'Tecnologia',
-    raridade: 'Edição Limitada',
     ano: '1998',
-    descricao: 'Versão roxa transparente com Expansion Pak instalado e controle analógico original firme.',
-    preco: 1320.00,
-    imagem: 'https://placehold.co/300x220/141416/a855f7?text=N64+Atomic+Purple'
+    preco: 1320.00, // Sem desconto
+    imagem: 'https://placehold.co/300x220/050506/a855f7?text=N64+Atomic+Purple'
+  },
+  {
+    id: 3,
+    nome: 'Game Boy Color Edição Especial Pikachu',
+    categoria: 'Tecnologia',
+    ano: '1999',
+    precoAntigo: 1890.00,
+    preco: 1190.00,
+    imagem: 'https://placehold.co/300x220/050506/facc15?text=Game+Boy+Pikachu'
   },
 
   // Esportes
   {
-    id: 3,
-    nome: 'Bola Adidas Jabulani — Copa 2010',
-    categoria: 'Esportes',
-    raridade: 'Edição Limitada',
-    ano: '2010',
-    descricao: 'Official Match Ball da Copa da África do Sul com selo FIFA Approved e caixa original.',
-    preco: 2850.00,
-    imagem: 'https://placehold.co/300x220/141416/eab308?text=Jabulani+2010'
-  },
-  {
     id: 4,
-    nome: 'Bola Adidas Teamgeist — Copa 2006',
+    nome: 'Bola Adidas Jabulani — Copa 2010 (Match Ball)',
     categoria: 'Esportes',
-    raridade: 'Lendário',
-    ano: '2006',
-    descricao: 'Modelo oficial da Copa da Alemanha com painéis termossoldados e acabamento dourado.',
-    preco: 2100.00,
-    imagem: 'https://placehold.co/300x220/141416/f97316?text=Teamgeist+2006'
+    ano: '2010',
+    precoAntigo: 3600.00,
+    preco: 2850.00,
+    imagem: 'https://placehold.co/300x220/050506/bef264?text=Jabulani+2010'
   },
   {
     id: 5,
-    nome: 'Nike Mercurial Vapor R9 Cromada',
+    nome: 'Bola Adidas Teamgeist — Copa 2006 Alemanha',
     categoria: 'Esportes',
-    raridade: 'Lendário',
-    ano: '2002',
-    descricao: 'Chuteira icônica usada por Ronaldo Fenômeno na Copa de 2002, travas SG e sacola original.',
-    preco: 3400.00,
-    imagem: 'https://placehold.co/300x220/141416/38bdf8?text=Mercurial+R9+2002'
+    ano: '2006',
+    preco: 2100.00, // Sem desconto
+    imagem: 'https://placehold.co/300x220/050506/f97316?text=Teamgeist+2006'
   },
   {
     id: 6,
-    nome: 'Adidas Predator Mania Champagne',
+    nome: 'Nike Mercurial Vapor R9 Cromada Copa 2002',
     categoria: 'Esportes',
-    raridade: 'Edição Limitada',
     ano: '2002',
-    descricao: 'Chuteira em couro de canguru, língua dobrável com elástico clássico e detalhes em borracha.',
-    preco: 2950.00,
-    imagem: 'https://placehold.co/300x220/141416/e11d48?text=Predator+Mania'
+    precoAntigo: 4500.00,
+    preco: 3400.00,
+    imagem: 'https://placehold.co/300x220/050506/38bdf8?text=Mercurial+R9+2002'
   },
   {
     id: 7,
-    nome: 'Camisa Brasil 1998 — Ronaldo #9',
+    nome: 'Adidas Predator Mania Champagne (Couro Canguru)',
     categoria: 'Esportes',
-    raridade: 'Lendário',
-    ano: '1998',
-    descricao: 'Manto titular Nike da Copa da França com gola verde clássica, tecido original de época.',
-    preco: 1290.00,
-    imagem: 'https://placehold.co/300x220/141416/22c55e?text=Brasil+1998+%239'
+    ano: '2002',
+    preco: 2950.00, // Sem desconto
+    imagem: 'https://placehold.co/300x220/050506/e10600?text=Predator+Mania'
   },
   {
     id: 8,
-    nome: 'Camisa Milan 2006/07 — Kaká #22',
+    nome: 'Camisa Seleção Brasil 1998 — Ronaldo #9',
     categoria: 'Esportes',
-    raridade: 'Raro',
-    ano: '2007',
-    descricao: 'Uniforme titular Adidas da conquista da Champions League com patch oficial na manga.',
-    preco: 980.00,
-    imagem: 'https://placehold.co/300x220/141416/ef4444?text=Milan+2007+Kaka'
+    ano: '1998',
+    precoAntigo: 1690.00,
+    preco: 1290.00,
+    imagem: 'https://placehold.co/300x220/050506/22c55e?text=Brasil+1998+%239'
   },
   {
     id: 9,
-    nome: 'Camisa Santos Autografada pelo Pelé',
+    nome: 'Camisa AC Milan 2006/07 — Kaká #22',
     categoria: 'Esportes',
-    raridade: 'Lendário',
-    ano: '2012',
-    descricao: 'Peça emoldurada com assinatura certificada (COA) do Rei do Futebol em caneta permanente.',
-    preco: 6500.00,
-    imagem: 'https://placehold.co/300x220/141416/eab308?text=Autografo+Pele'
-  },
-  {
-    id: 10,
-    nome: 'Capacete Miniatura Ayrton Senna 1991',
-    categoria: 'Esportes',
-    raridade: 'Lendário',
-    ano: '1991',
-    descricao: 'Réplica escala 1:2 assinada na viseira com certificado de autenticidade e redoma de vidro.',
-    preco: 7900.00,
-    imagem: 'https://placehold.co/300x220/141416/22c55e?text=Senna+1991+COA'
+    ano: '2007',
+    preco: 980.00, // Sem desconto
+    imagem: 'https://placehold.co/300x220/050506/ef4444?text=Milan+2007+Kaka'
   },
 
   // Geek
   {
-    id: 11,
-    nome: 'LEGO Star Wars Millennium Falcon UCS',
+    id: 10,
+    nome: 'LEGO Star Wars Millennium Falcon UCS (5197 pcs)',
     categoria: 'Geek',
-    raridade: 'Edição Limitada',
     ano: '2007',
-    descricao: 'Set Ultimate Collector Series (10179) com 5.197 peças, certificado e manual espiral.',
+    precoAntigo: 7200.00,
     preco: 5800.00,
-    imagem: 'https://placehold.co/300x220/141416/a855f7?text=LEGO+Falcon+UCS'
+    imagem: 'https://placehold.co/300x220/050506/a855f7?text=LEGO+Falcon+UCS'
   },
   {
-    id: 12,
-    nome: 'LEGO Castelo Black Falcons Fortress',
+    id: 11,
+    nome: 'LEGO Castelo Medieval Black Falcons Fortress',
     categoria: 'Geek',
-    raridade: 'Raro',
     ano: '1986',
-    descricao: 'Clássico medieval da linha Legoland (6074) completo com minifiguras e bandeiras originais.',
-    preco: 1750.00,
-    imagem: 'https://placehold.co/300x220/141416/38bdf8?text=LEGO+Castle+1986'
+    preco: 1750.00, // Sem desconto
+    imagem: 'https://placehold.co/300x220/050506/38bdf8?text=LEGO+Castle+1986'
+  },
+
+  // Automobilismo
+  {
+    id: 12,
+    nome: 'Fórmula 1 — Mercedes AMG W14 (1642 peças)',
+    categoria: 'Automobilismo',
+    ano: '2023',
+    precoAntigo: 1199.90,
+    preco: 299.90,
+    imagem: 'https://placehold.co/300x220/050506/ffffff?text=W14+AMG+1642+pcs'
+  },
+  {
+    id: 13,
+    nome: 'Ferrari 488 GTE Endurace Edition (1677 peças)',
+    categoria: 'Automobilismo',
+    ano: '2022',
+    precoAntigo: 1199.90,
+    preco: 319.90,
+    imagem: 'https://placehold.co/300x220/050506/e10600?text=488+GTE+1677+pcs'
+  },
+  {
+    id: 14,
+    nome: 'Miniatura McLaren MP4/4 Ayrton Senna 1:18',
+    categoria: 'Automobilismo',
+    ano: '1988',
+    preco: 1490.00, // Sem desconto
+    imagem: 'https://placehold.co/300x220/050506/facc15?text=McLaren+MP4%2F4'
+  },
+
+  // Autografados
+  {
+    id: 15,
+    nome: 'Camisa Santos Autografada pelo Pelé (Com COA)',
+    categoria: 'Autografados',
+    ano: '2012',
+    preco: 6500.00, // Sem desconto
+    imagem: 'https://placehold.co/300x220/050506/eab308?text=Autografo+Pele'
+  },
+  {
+    id: 16,
+    nome: 'Capacete Réplica 1:2 Assinado Ayrton Senna 1991',
+    categoria: 'Autografados',
+    ano: '1991',
+    precoAntigo: 9500.00,
+    preco: 7900.00,
+    imagem: 'https://placehold.co/300x220/050506/bef264?text=Senna+1991+COA'
   }
 ])
 
 const produtosFiltrados = computed(() => {
   return produtos.value.filter(p => {
-    const bateCategoria = categoriaSelecionada.value === 'Todos' || p.categoria === categoriaSelecionada.value
+    let bateCategoria = true
+    if (categoriaSelecionada.value === 'Em Oferta') {
+      bateCategoria = Boolean(p.precoAntigo && p.precoAntigo > p.preco)
+    } else if (categoriaSelecionada.value !== 'Todos') {
+      bateCategoria = p.categoria === categoriaSelecionada.value
+    }
+
     const termo = termoBusca.value.toLowerCase()
-    const bateTexto = p.nome.toLowerCase().includes(termo) || p.descricao.toLowerCase().includes(termo) || p.ano.includes(termo)
+    const bateTexto = p.nome.toLowerCase().includes(termo) || p.categoria.toLowerCase().includes(termo) || p.ano.includes(termo)
     return bateCategoria && bateTexto
   })
 })
@@ -408,7 +453,6 @@ const totalCarrinho = computed(() => {
   return carrinho.value.reduce((soma, item) => soma + item.preco, 0)
 })
 
-// Ações de Navegação
 function abrirMenuCategorias() {
   menuPerfilAberto.value = false
   menuCategoriasAberto.value = true
@@ -444,7 +488,7 @@ function adicionarAoCarrinho(produto) {
     return
   }
   carrinho.value.push(produto)
-  carrinhoAberto.value = true // Já abre a gaveta mostrando o item adicionado
+  carrinhoAberto.value = true
 }
 
 function removerItem(index) {
@@ -452,12 +496,11 @@ function removerItem(index) {
 }
 
 function finalizarReserva() {
-  alert(`Reserva confirmada para ${usuario.value.nome} (${usuario.value.email})! Total: R$ ${totalCarrinho.value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`)
+  alert(`Pedido confirmado para ${usuario.value.nome}! Total no PIX: R$ ${(totalCarrinho.value * 0.85).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`)
   carrinho.value = []
   carrinhoAberto.value = false
 }
 
-// Autenticação
 function preencherTeste() {
   email.value = usuarioValido.email
   senha.value = usuarioValido.senha
@@ -517,7 +560,6 @@ function sair() {
   user-select: none;
 }
 
-/* Faixa vermelha superior igual à referência */
 .top-banner {
   background-color: #e10600;
   color: #ffffff;
@@ -528,7 +570,6 @@ function sair() {
   padding: 7px 12px;
 }
 
-/* Navbar principal */
 .navbar {
   background-color: #111113;
   border-bottom: 1px solid #222225;
@@ -582,7 +623,6 @@ function sair() {
   color: #e10600;
 }
 
-/* Badge na bolsa */
 .bag-btn {
   position: relative;
 }
@@ -603,7 +643,6 @@ function sair() {
   justify-content: center;
 }
 
-/* Dropdown de Perfil */
 .perfil-wrapper {
   position: relative;
 }
@@ -663,7 +702,6 @@ function sair() {
   color: white;
 }
 
-/* Barra de Pesquisa Expansível (Imagem 3) */
 .search-bar-container {
   background: #111113;
   border-bottom: 1px solid #27272a;
@@ -712,15 +750,37 @@ function sair() {
   padding: 6px;
 }
 
-.close-search-btn:hover {
-  color: #ffffff;
+.catalogo-main {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 24px 60px;
 }
 
-/* Área do Catálogo */
-.catalogo-main {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 32px 24px;
+/* Barra horizontal de categorias */
+.categorias-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 26px;
+}
+
+.pill-cat {
+  background: #141416;
+  color: #a1a1aa;
+  border: 1px solid #27272a;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pill-cat:hover,
+.pill-cat.ativo {
+  background: #e10600;
+  color: #ffffff;
+  border-color: #e10600;
 }
 
 .cabecalho-secao {
@@ -753,8 +813,8 @@ function sair() {
 
 .grid-produtos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 26px;
 }
 
 .sem-resultados {
@@ -763,7 +823,7 @@ function sair() {
   padding: 50px 0;
 }
 
-/* GAVETAS LATERAIS (DRAWERS) */
+/* DRAWERS */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -780,10 +840,8 @@ function sair() {
   padding: 24px;
   display: flex;
   flex-direction: column;
-  border-color: #27272a;
 }
 
-/* Gaveta Esquerda (Categorias) */
 .drawer-esquerda {
   border-right: 1px solid #27272a;
   margin-right: auto;
@@ -825,7 +883,6 @@ function sair() {
   color: #e10600;
 }
 
-/* Gaveta Direita (Carrinho - Imagem 2) */
 .drawer-direita {
   border-left: 1px solid #27272a;
   margin-left: auto;
@@ -870,10 +927,6 @@ function sair() {
   margin-bottom: 36px;
 }
 
-.btn-continuar:hover {
-  border-color: #ffffff;
-}
-
 .complete-carrinho {
   text-align: left;
   border-top: 1px solid #27272a;
@@ -913,7 +966,7 @@ function sair() {
 }
 
 .sugestao-preco {
-  color: #d9f99d;
+  color: #bef264;
   font-weight: 800;
   font-size: 0.95rem;
   margin-bottom: 8px;
@@ -931,7 +984,6 @@ function sair() {
   cursor: pointer;
 }
 
-/* Carrinho com itens */
 .carrinho-cheio-box {
   flex: 1;
   display: flex;
@@ -983,7 +1035,7 @@ function sair() {
 .item-drawer-preco {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #d9f99d;
+  color: #bef264;
   margin-top: 4px;
 }
 
@@ -995,10 +1047,6 @@ function sair() {
   padding: 4px;
 }
 
-.btn-lixeira:hover {
-  color: #e10600;
-}
-
 .drawer-footer-dir {
   border-top: 1px solid #27272a;
   padding-top: 16px;
@@ -1008,8 +1056,13 @@ function sair() {
 .subtotal-row {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 14px;
-  font-size: 1rem;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.subtotal-row.pix-total {
+  color: #bef264;
+  margin-bottom: 16px;
 }
 
 .btn-checkout {
@@ -1024,7 +1077,7 @@ function sair() {
   cursor: pointer;
 }
 
-/* MODAL CENTRAL DE LOGIN */
+/* MODAL DE LOGIN */
 .overlay-bloqueio {
   position: fixed;
   inset: 0;

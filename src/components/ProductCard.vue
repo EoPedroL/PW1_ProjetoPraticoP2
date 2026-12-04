@@ -1,24 +1,40 @@
 <template>
-  <div class="card">
-    <div class="card-topo">
-      <span class="categoria">{{ produto.categoria }}</span>
-      <span :class="['raridade', classeRaridade]">{{ produto.raridade }}</span>
-    </div>
-
-    <div class="img-box">
+  <div class="card-produto">
+    <!-- Caixa da Imagem com fundo preto e selo opcional de desconto -->
+    <div class="img-container">
+      <span v-if="temDesconto" class="badge-desconto">
+        -{{ percentualDesconto }}%
+      </span>
       <img :src="produto.imagem" :alt="produto.nome" />
+      <span class="tag-ano">{{ produto.categoria }} • {{ produto.ano }}</span>
     </div>
 
-    <div class="info">
-      <span class="ano">Edição {{ produto.ano }}</span>
-      <h3>{{ produto.nome }}</h3>
-      <p class="descricao">{{ produto.descricao }}</p>
-    </div>
+    <!-- Informações do Produto -->
+    <div class="info-container">
+      <h3 class="titulo">{{ produto.nome }}</h3>
 
-    <div class="rodape-card">
-      <p class="preco">R$ {{ produto.preco.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) }}</p>
-      <button @click="$emit('adicionar', produto)">
-        + Reservar Item
+      <!-- Preço com desconto (quando houver precoAntigo) -->
+      <p v-if="temDesconto" class="linha-preco">
+        De <span class="preco-antigo">R$ {{ formatarPreco(produto.precoAntigo) }}</span>
+        por apenas <span class="preco-atual">R$ {{ formatarPreco(produto.preco) }}</span>
+      </p>
+
+      <!-- Preço normal (quando NÃO houver desconto) -->
+      <p v-else class="linha-preco">
+        Por apenas <span class="preco-atual">R$ {{ formatarPreco(produto.preco) }}</span>
+      </p>
+
+      <!-- Pílula do PIX com 15% de desconto -->
+      <div class="pix-pill" @click="$emit('adicionar', produto)">
+        <span>
+          Ou <strong>R$ {{ formatarPreco(precoPix) }}</strong> no <strong>PIX</strong> com 15% de desconto
+        </span>
+        <span class="pix-seta">›</span>
+      </div>
+
+      <!-- Botão de Ação -->
+      <button class="btn-finalizar-card" @click="$emit('adicionar', produto)">
+        Finalizar pedido
       </button>
     </div>
   </div>
@@ -36,135 +52,180 @@ const props = defineProps({
 
 defineEmits(['adicionar'])
 
-const classeRaridade = computed(() => {
-  if (props.produto.raridade === 'Lendário') return 'lendario'
-  if (props.produto.raridade === 'Edição Limitada') return 'limitada'
-  return 'raro'
+const temDesconto = computed(() => {
+  return props.produto.precoAntigo && props.produto.precoAntigo > props.produto.preco
 })
+
+const percentualDesconto = computed(() => {
+  if (!temDesconto.value) return 0
+  const desc = ((props.produto.precoAntigo - props.produto.preco) / props.produto.precoAntigo) * 100
+  return Math.round(desc)
+})
+
+const precoPix = computed(() => {
+  return props.produto.preco * 0.85
+})
+
+function formatarPreco(valor) {
+  return valor.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })
+}
 </script>
 
 <style scoped>
-.card {
-  background: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 12px;
-  padding: 16px;
+.card-produto {
+  background: transparent;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
-.card:hover {
+.card-produto:hover {
   transform: translateY(-4px);
-  border-color: #a371f7;
-  box-shadow: 0 8px 24px rgba(163, 113, 247, 0.15);
 }
 
-.card-topo {
+/* Área da imagem arredondada e escura */
+.img-container {
+  position: relative;
+  background: #050506;
+  border: 1px solid #1f1f23;
+  border-radius: 22px;
+  height: 240px;
+  padding: 20px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  font-size: 0.75rem;
-}
-
-.categoria {
-  color: #8b949e;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-}
-
-.raridade {
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.7rem;
-}
-
-.lendario {
-  background: rgba(240, 136, 62, 0.15);
-  color: #f0883e;
-  border: 1px solid rgba(240, 136, 62, 0.4);
-}
-
-.limitada {
-  background: rgba(163, 113, 247, 0.15);
-  color: #bc8cff;
-  border: 1px solid rgba(163, 113, 247, 0.4);
-}
-
-.raro {
-  background: rgba(56, 139, 253, 0.15);
-  color: #58a6ff;
-  border: 1px solid rgba(56, 139, 253, 0.4);
-}
-
-.img-box {
-  background: #0d1117;
-  border-radius: 8px;
-  padding: 12px;
-  display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 150px;
+  overflow: hidden;
   margin-bottom: 14px;
 }
 
-.img-box img {
+.card-produto:hover .img-container {
+  border-color: #3f3f46;
+}
+
+.badge-desconto {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background-color: #e10600;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  z-index: 2;
+}
+
+.img-container img {
   max-width: 100%;
-  max-height: 125px;
+  max-height: 155px;
   object-fit: contain;
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
-.ano {
-  font-size: 0.75rem;
-  color: #7ee787;
-  font-weight: 600;
+.tag-ano {
+  position: absolute;
+  bottom: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #27272a;
+  color: #a1a1aa;
+  font-size: 0.72rem;
+  padding: 3px 10px;
+  border-radius: 999px;
 }
 
-h3 {
-  font-size: 1.05rem;
-  margin: 4px 0 6px;
-  color: #f0f6fc;
-}
-
-.descricao {
-  font-size: 0.85rem;
-  color: #8b949e;
-  line-height: 1.4;
-  margin-bottom: 16px;
-}
-
-.rodape-card {
-  border-top: 1px solid #21262d;
-  padding-top: 12px;
+/* Textos e Preços */
+.info-container {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.preco {
-  font-size: 1.2rem;
+.titulo {
+  font-size: 0.98rem;
   font-weight: 700;
-  color: #f0f6fc;
+  color: #ffffff;
+  line-height: 1.35;
+  min-height: 2.7em;
 }
 
-button {
-  width: 100%;
-  background: linear-gradient(135deg, #7c3aed, #6d28d9);
-  color: white;
-  border: none;
-  padding: 10px;
-  border-radius: 6px;
+.linha-preco {
+  font-size: 0.85rem;
+  color: #d4d4d8;
+}
+
+.preco-antigo {
+  color: #e10600;
+  text-decoration: line-through;
+  font-weight: 700;
+  margin: 0 3px;
+}
+
+.preco-atual {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Caixa PIX verde-lima */
+.pix-pill {
+  background: rgba(190, 242, 100, 0.08);
+  border: 1px solid #84cc16;
+  border-radius: 999px;
+  padding: 8px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
-  font-weight: 600;
-  transition: opacity 0.2s;
+  font-size: 0.78rem;
+  color: #e4e4e7;
+  line-height: 1.25;
+  transition: background 0.2s;
 }
 
-button:hover {
-  opacity: 0.9;
+.pix-pill:hover {
+  background: rgba(190, 242, 100, 0.16);
+}
+
+.pix-pill strong {
+  color: #bef264;
+}
+
+.pix-seta {
+  background: #bef264;
+  color: #0b0b0c;
+  font-weight: 900;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+/* Botão Finalizar Pedido */
+.btn-finalizar-card {
+  width: 100%;
+  background: transparent;
+  border: 1px solid #4d7c0f;
+  color: #bef264;
+  padding: 11px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-finalizar-card:hover {
+  background: #bef264;
+  color: #0b0b0c;
+  border-color: #bef264;
 }
 </style>
